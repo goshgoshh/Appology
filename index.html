@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>For you 🤍</title>
+<style>
+  /* ============================================================
+     EASY EDITS — change the text between the quotes if you want.
+     (You don't have to change anything. It works as-is.)
+     Look for the <script> CONFIG section near the bottom too.
+     ============================================================ */
+
+  :root{
+    --bg1:#ffeef3;
+    --bg2:#ffe3ee;
+    --bg3:#f6e6ff;
+    --rose:#ff6f91;
+    --rose-deep:#e84d75;
+    --plum:#9b5de5;
+    --ink:#5b3a4a;
+    --soft:#8a6b78;
+    --card:rgba(255,255,255,.72);
+    --shadow:0 18px 50px rgba(214,90,135,.25);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(135deg,var(--bg1),var(--bg2) 45%,var(--bg3));
+    background-size:200% 200%;
+    animation:bgShift 18s ease infinite;
+    overflow-x:hidden;
+    min-height:100%;
+  }
+  @keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  /* floating background hearts */
+  .bg-hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .bg-hearts span{position:absolute;bottom:-40px;font-size:18px;opacity:.35;animation:rise linear infinite;}
+  @keyframes rise{
+    0%{transform:translateY(0) rotate(0);opacity:0;}
+    10%{opacity:.5;}
+    100%{transform:translateY(-115vh) rotate(360deg);opacity:0;}
+  }
+
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:24px 20px 60px;min-height:100%;}
+
+  .scene{display:none;animation:fadeUp .9s ease both;}
+  .scene.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- ENTER SCREEN ---------- */
+  #enter.active{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:90vh;}
+  #enter h1{font-size:30px;margin:0 0 6px;font-weight:800;letter-spacing:.3px;}
+  #enter p{color:var(--soft);font-size:16px;margin:0 0 34px;line-height:1.6;}
+  .start-btn{
+    border:none;cursor:pointer;color:#fff;font-size:19px;font-weight:700;
+    padding:18px 38px;border-radius:50px;
+    background:linear-gradient(135deg,var(--rose),var(--plum));
+    box-shadow:var(--shadow);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .big-heart{font-size:74px;animation:beat 1.4s ease-in-out infinite;margin-bottom:10px;}
+  @keyframes beat{0%,100%{transform:scale(1);}25%{transform:scale(1.18);}40%{transform:scale(1);}60%{transform:scale(1.12);}}
+  .tiny{font-size:13px;color:var(--soft);margin-top:22px;opacity:.8;}
+
+  /* ---------- CARDS / TEXT ---------- */
+  .card{
+    background:var(--card);backdrop-filter:blur(8px);
+    border-radius:26px;padding:26px 24px;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.6);margin-bottom:18px;
+  }
+  h2{font-size:24px;margin:0 0 14px;font-weight:800;}
+  .lead{font-size:19px;line-height:1.8;font-weight:600;}
+  p.line{font-size:16px;line-height:1.7;color:var(--ink);margin:0 0 14px;}
+  .muted{color:var(--soft);}
+
+  .next-btn{
+    display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;
+    color:#fff;font-size:16px;font-weight:700;padding:14px 28px;border-radius:50px;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    box-shadow:0 10px 28px rgba(232,77,117,.4);margin-top:6px;transition:transform .15s;
+  }
+  .next-btn:active{transform:scale(.96);}
+  .center{text-align:center;}
+
+  /* ---------- GAME ---------- */
+  #gameArea{position:relative;height:46vh;min-height:300px;border-radius:24px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.1));
+    border:1px solid rgba(255,255,255,.6);margin:14px 0 8px;}
+  .float-heart{position:absolute;font-size:34px;cursor:pointer;animation:floatUp linear forwards;user-select:none;}
+  @keyframes floatUp{from{transform:translateY(0);}to{transform:translateY(-52vh);}}
+  .meter-wrap{height:18px;border-radius:50px;background:rgba(255,255,255,.6);overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.06);}
+  .meter-fill{height:100%;width:0;border-radius:50px;background:linear-gradient(90deg,var(--rose),var(--plum));transition:width .35s ease;}
+  .meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:8px 2px 0;}
+  .pop-reason{position:absolute;font-size:14px;font-weight:700;color:var(--rose-deep);pointer-events:none;animation:popText 1.1s ease forwards;white-space:nowrap;text-shadow:0 1px 3px #fff;}
+  @keyframes popText{0%{opacity:1;transform:translateY(0) scale(.8);}100%{opacity:0;transform:translateY(-40px) scale(1.1);}}
+
+  /* ---------- QUIZ ---------- */
+  .quiz-q{font-size:19px;font-weight:800;margin-bottom:16px;}
+  .opt{display:block;width:100%;text-align:left;border:1.5px solid rgba(232,77,117,.3);
+    background:rgba(255,255,255,.7);color:var(--ink);font-size:16px;font-weight:600;
+    padding:15px 18px;border-radius:18px;margin-bottom:12px;cursor:pointer;transition:all .18s;font-family:inherit;}
+  .opt:active{transform:scale(.98);}
+  .opt.chosen{background:linear-gradient(135deg,var(--rose),var(--plum));color:#fff;border-color:transparent;}
+  .feedback{font-size:15px;font-weight:700;color:var(--rose-deep);margin:4px 2px 16px;min-height:22px;}
+  .progress-dots{display:flex;gap:7px;justify-content:center;margin-bottom:18px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(232,77,117,.25);transition:.3s;}
+  .dot.on{background:var(--rose-deep);transform:scale(1.25);}
+
+  /* ---------- FINALE ---------- */
+  #finale{text-align:center;}
+  #finale .big-heart{font-size:90px;}
+  .reasons{text-align:left;display:inline-block;margin:0 auto;}
+  .reasons li{font-size:16px;line-height:1.9;margin-bottom:6px;font-weight:600;list-style:none;}
+  .replay{background:none;border:1.5px solid rgba(232,77,117,.4);color:var(--rose-deep);
+    padding:12px 24px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;margin-top:18px;font-family:inherit;}
+
+  /* music toggle */
+  #musicBtn{position:fixed;top:14px;right:14px;z-index:5;width:44px;height:44px;border-radius:50%;
+    border:none;background:var(--card);box-shadow:var(--shadow);font-size:20px;cursor:pointer;display:none;}
+</style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+<button id="musicBtn" title="music on/off">🔊</button>
+
+<div class="wrap">
+
+  <!-- ============ SCENE 0: ENTER ============ -->
+  <section id="enter" class="scene active">
+    <div class="big-heart">💗</div>
+    <h1>Before you read anything…</h1>
+    <p>Tap the button, turn your sound on, and give me just two minutes of your time 🤍</p>
+    <button class="start-btn" id="startBtn">Tap here, my love 💌</button>
+    <div class="tiny">(make sure your phone volume is up 🎧)</div>
+  </section>
+
+  <!-- ============ SCENE 1: APOLOGY ============ -->
+  <section id="apology" class="scene">
+    <div class="card">
+      <h2>I'm sorry, my dearest 🤍</h2>
+      <p class="lead" id="apoLead"></p>
+    </div>
+    <div class="card">
+      <p class="line">I know today was heavy. First day of your period, feeling so off, and the one person you wanted close… wasn't there. I hate that. I really do.</p>
+      <p class="line muted">I was buried — work, the thesis, and then my friend called me crying and falling apart. You, with the biggest heart in the world, told me to go to him. That's who you are. But me not coming to you doesn't mean you came second. Not for one single second.</p>
+      <p class="line">So I made you this. Stay with me till the end. 💗</p>
+      <div class="center"><button class="next-btn" data-next="game">Okay… come play with me 🎮💕</button></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 2: GAME ============ -->
+  <section id="game" class="scene">
+    <div class="card">
+      <h2>Play with me 🫶</h2>
+      <p class="line muted">Tap every heart that floats up — each one is a reason I love you. Fill the meter all the way to 100%.</p>
+      <div id="gameArea"></div>
+      <div class="meter-wrap"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-label"><span>My love for you</span><span id="meterPct">0%</span></div>
+      <div class="center" id="gameNextWrap" style="display:none;margin-top:16px;">
+        <button class="next-btn" data-next="quiz">Keep going 💫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 3: QUIZ ============ -->
+  <section id="quiz" class="scene">
+    <div class="card">
+      <div class="progress-dots" id="dots"></div>
+      <div class="quiz-q" id="qText"></div>
+      <div id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 4: FINALE ============ -->
+  <section id="finale" class="scene">
+    <div class="card">
+      <div class="big-heart">💗</div>
+      <h2>And the result is…</h2>
+      <p class="line center" style="font-size:20px;font-weight:800;color:var(--rose-deep);">
+        I love you a love with no end — and no quiz could ever measure it 🤍
+      </p>
+      <ul class="reasons" id="reasons"></ul>
+      <p class="line center">Today I couldn't make it to you. But tomorrow, and every day after, I'm yours. I promise. And I'll make up every single minute. 💍</p>
+      <p class="line center muted" id="signOff">— Your guy ❤️</p>
+      <div class="center"><button class="replay" id="replayBtn">From the start again 🔁</button></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- HER SONG. The file must be named song.mp3 and sit in the same folder. -->
+<audio id="song" loop preload="auto">
+  <source src="song.mp3" type="audio/mpeg" />
+</audio>
+
+<script>
+/* ============================================================
+   CONFIG — the ONLY things you might want to change.
+   Type her name between the quotes if you want it personal.
+   Leave as "" to keep the sweet default ("my love").
+   ============================================================ */
+const CONFIG = {
+  herName: "",                // e.g. "Noura"
+  yourSignature: "Your guy"   // how you sign off
+};
+
+/* ---- the apology paragraph ---- */
+const APOLOGY_LEAD =
+  "You were tired today, feeling like you weren't yourself — and I should have been the one right beside you. " +
+  "I was drowning in work and the thesis, and then my friend called me in tears, completely falling apart. " +
+  "You, with your huge heart, told me to go to him. But me not being able to come to you does not mean you come after anyone. " +
+  "There is no one before you and no one after you. I'm sorry I left you alone on a day you needed my arms around you. Forgive me, you who are more precious to me than my own eyes.";
+
+/* ---- reasons that pop on the hearts in the game ---- */
+const REASONS = [
+  "I love you","your laugh","your kind heart","your voice","your hugs",
+  "your little ways","your sweet stubbornness","your eyes","when you get clingy","you calm me",
+  "just you","your patience with me","your tenderness","when you think of me","everything about you"
+];
+
+/* ---- the quiz ---- */
+const QUIZ = [
+  {
+    q: "How much do I love you?",
+    options: ["As big as the sky","As deep as the sea","As much as the whole world","All wrong — no number is enough 💗"],
+    correct: 3,
+    feedback: "Whatever you picked… I love you way more than that 🤍"
+  },
+  {
+    q: "If you're upset, what will I do?",
+    options: ["Leave you alone","Wait for you to text me","Come to you and hold you till you feel okay 🫂","Get upset back at you"],
+    correct: 2,
+    feedback: "I'll always be the one who reassures you — no matter how busy I am."
+  },
+  {
+    q: "What are you to me?",
+    options: ["One of many people","A friend","The home my heart rests in 🏡❤️","Just someone ordinary"],
+    correct: 2,
+    feedback: "You're not something in my life — you're the life itself."
+  },
+  {
+    q: "Me not making it to you today means…?",
+    options: ["You don't matter","Things were hard, but my heart was with you the whole time ☁️💞","I forgot you","You come second"],
+    correct: 1,
+    feedback: "My body was far away, but every thought and my whole heart were with you all day."
+  }
+];
+
+/* ---- the finale reasons list ---- */
+const FINALE_REASONS = [
+  "you have the kindest heart I've ever known 🤍",
+  "you think of others even when you're hurting",
+  "your laugh heals me",
+  "you're my home and my safe place",
+  "I love you today, tomorrow, and every day after 💞"
+];
+
+/* ============================================================
+   Below here is the machinery — no need to touch it.
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const scenes = ["enter","apology","game","quiz","finale"];
+function show(id){
+  scenes.forEach(s=>$("#"+s).classList.remove("active"));
+  $("#"+id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* background floating hearts */
+(function(){
+  const box=$("#bgHearts"), emo=["💗","💕","🤍","💖","🌸","💞"];
+  for(let i=0;i<22;i++){
+    const s=document.createElement("span");
+    s.textContent=emo[Math.floor(Math.random()*emo.length)];
+    s.style.left=Math.random()*100+"%";
+    s.style.fontSize=(14+Math.random()*22)+"px";
+    s.style.animationDuration=(9+Math.random()*12)+"s";
+    s.style.animationDelay=(Math.random()*12)+"s";
+    box.appendChild(s);
+  }
+})();
+
+/* music */
+const song=$("#song"), musicBtn=$("#musicBtn");
+musicBtn.addEventListener("click",()=>{
+  if(song.paused){song.play();musicBtn.textContent="🔊";}
+  else{song.pause();musicBtn.textContent="🔇";}
+});
+
+/* START */
+$("#startBtn").addEventListener("click",()=>{
+  // set personalized texts
+  const lead = CONFIG.herName
+    ? APOLOGY_LEAD.replace("You were tired today", CONFIG.herName + ", you were tired today")
+    : APOLOGY_LEAD;
+  $("#apoLead").textContent = lead;
+  $("#signOff").textContent = "— " + (CONFIG.yourSignature || "Your guy") + " ❤️";
+  song.volume=0;
+  song.play().then(()=>{ // gentle fade-in
+    musicBtn.style.display="block";
+    let v=0; const fade=setInterval(()=>{v+=0.05; song.volume=Math.min(v,1); if(v>=1)clearInterval(fade);},120);
+  }).catch(()=>{ musicBtn.style.display="block"; musicBtn.textContent="🔇"; });
+  show("apology");
+});
+
+/* generic next buttons */
+document.querySelectorAll("[data-next]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const t=b.getAttribute("data-next");
+    show(t);
+    if(t==="game") startGame();
+    if(t==="quiz") startQuiz();
+  });
+});
+
+/* ---------- GAME ---------- */
+let love=0, gameTimer=null, reasonIdx=0;
+function startGame(){
+  love=0; reasonIdx=0; updateMeter();
+  $("#gameNextWrap").style.display="none";
+  $("#gameArea").innerHTML="";
+  clearInterval(gameTimer);
+  gameTimer=setInterval(spawnHeart,650);
+  spawnHeart();
+}
+function spawnHeart(){
+  if(love>=100){clearInterval(gameTimer);return;}
+  const area=$("#gameArea");
+  const h=document.createElement("div");
+  h.className="float-heart";
+  const emo=["💗","💖","💕","🤍","💞","🌸"];
+  h.textContent=emo[Math.floor(Math.random()*emo.length)];
+  h.style.left=(8+Math.random()*78)+"%";
+  h.style.bottom="-40px";
+  h.style.animationDuration=(3.2+Math.random()*1.8)+"s";
+  const onPop=()=>{
+    if(!h.parentNode)return;
+    love=Math.min(100,love+9);
+    updateMeter();
+    showReason(area,h.offsetLeft,h.offsetTop);
+    h.remove();
+    if(love>=100) winGame();
+  };
+  h.addEventListener("click",onPop);
+  h.addEventListener("touchstart",e=>{e.preventDefault();onPop();},{passive:false});
+  h.addEventListener("animationend",()=>h.remove());
+  area.appendChild(h);
+}
+function showReason(area,x,y){
+  const r=document.createElement("div");
+  r.className="pop-reason";
+  r.textContent=REASONS[reasonIdx%REASONS.length]; reasonIdx++;
+  r.style.left=Math.max(4,Math.min(x,area.clientWidth-90))+"px";
+  r.style.top=y+"px";
+  area.appendChild(r);
+  setTimeout(()=>r.remove(),1100);
+}
+function updateMeter(){ $("#meterFill").style.width=love+"%"; $("#meterPct").textContent=love+"%"; }
+function winGame(){
+  clearInterval(gameTimer);
+  $("#meterPct").textContent="∞ 💗";
+  $("#gameNextWrap").style.display="block";
+  burst();
+}
+
+/* ---------- QUIZ ---------- */
+let qi=0;
+function startQuiz(){ qi=0; renderQ(); }
+function renderDots(){
+  const d=$("#dots"); d.innerHTML="";
+  QUIZ.forEach((_,i)=>{const s=document.createElement("div");s.className="dot"+(i<=qi?" on":"");d.appendChild(s);});
+}
+function renderQ(){
+  renderDots();
+  const item=QUIZ[qi];
+  $("#qText").textContent=item.q;
+  $("#qFeedback").textContent="";
+  const box=$("#qOptions"); box.innerHTML="";
+  item.options.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.textContent=opt;
+    b.addEventListener("click",()=>{
+      box.querySelectorAll(".opt").forEach(x=>x.classList.remove("chosen"));
+      b.classList.add("chosen");
+      $("#qFeedback").textContent=item.feedback;
+      burst();
+      setTimeout(()=>{
+        qi++;
+        if(qi<QUIZ.length) renderQ();
+        else showFinale();
+      },1700);
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ---------- FINALE ---------- */
+function showFinale(){
+  const ul=$("#reasons"); ul.innerHTML="";
+  FINALE_REASONS.forEach(t=>{const li=document.createElement("li");li.textContent="• "+t;ul.appendChild(li);});
+  show("finale");
+  celebrate();
+}
+$("#replayBtn").addEventListener("click",()=>show("apology"));
+
+/* ---------- little confetti / heart burst ---------- */
+function burst(){
+  for(let i=0;i<10;i++){
+    const s=document.createElement("span");
+    s.textContent=["💗","💕","🤍","✨"][i%4];
+    s.style.cssText="position:fixed;left:50%;top:40%;font-size:22px;z-index:9;pointer-events:none;transition:all 1s ease;opacity:1;";
+    document.body.appendChild(s);
+    requestAnimationFrame(()=>{
+      const ang=Math.random()*Math.PI*2, dist=80+Math.random()*140;
+      s.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(${.6+Math.random()})`;
+      s.style.opacity="0";
+    });
+    setTimeout(()=>s.remove(),1100);
+  }
+}
+function celebrate(){ let n=0; const t=setInterval(()=>{burst();if(++n>5)clearInterval(t);},350); }
+</script>
+</body>
+</html>
